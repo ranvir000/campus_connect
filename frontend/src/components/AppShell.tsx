@@ -34,6 +34,7 @@ const FACULTY_NAV = [
   { to: "/faculty/notices", label: "Notices", icon: Bell },
   { to: "/faculty/events", label: "Events", icon: CalendarDays },
   { to: "/faculty/resources", label: "Resources", icon: FolderOpen },
+  { to: "/faculty/assignments", label: "Assignments", icon: BookOpen },
   { to: "/faculty/support", label: "Support", icon: LifeBuoy },
   { to: "/profile", label: "Profile", icon: UserCircle },
 ];

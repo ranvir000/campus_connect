@@ -40,7 +40,12 @@ export default function Events() {
       register
         ? apiPost<EventRegistrationResponse>(`/events/${ev.id}/register`)
         : apiDelete<EventRegistrationResponse>(`/events/${ev.id}/register`),
-    onSuccess: (_updated, { ev, register }) => {
+    onSuccess: (updated, { ev, register }) => {
+      queryClient.setQueriesData<CampusEvent[]>({ queryKey: ["events"] }, (current) =>
+        current?.map((item) => item.id === ev.id
+          ? { ...item, registered: register, registered_count: updated.registered_count }
+          : item),
+      );
       void queryClient.invalidateQueries({ queryKey: ["events"] });
       toast.success(eventRegistrationSuccessMessage(register, ev.title));
     },

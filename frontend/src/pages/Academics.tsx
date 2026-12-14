@@ -1,14 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { BookOpen, CalendarDays, CheckCircle2, ClipboardList, Loader2, Percent } from "lucide-react";
+import { BookOpen, CalendarDays, ClipboardList, Percent } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { EmptyState, LoadError, PageHeader, Spinner, StatusBadge } from "@/components/bits";
-import { apiErrorMessage, apiGet, apiPost } from "@/lib/api";
+import { apiGet } from "@/lib/api";
 import { fmtDate } from "@/lib/format";
 import type { Assignment, Subject, TimetableEntry, TodaySchedule } from "@/lib/types";
 
@@ -100,15 +100,6 @@ export default function Academics() {
                         <Bar value={s.progress_pct} tone="bg-primary" />
                       </div>
                     </div>
-                    <Badge
-                      className={
-                        s.viva_status === "prepared"
-                          ? "border-transparent bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                          : "border-transparent bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                      }
-                    >
-                      {s.viva_status === "prepared" ? "Viva ready" : "Preparation in progress"}
-                    </Badge>
                   </CardContent>
                 </Card>
               ))}
@@ -203,12 +194,12 @@ export default function Academics() {
                         <span className="font-mono text-xs text-muted-foreground">
                           {a.status === "pending" ? `Due ${fmtDate(a.due)}` : a.status === "submitted" ? `Submitted ${fmtDate(a.submitted_at ?? a.due)}` : `Graded ${a.marks}/100`}
                         </span>
-                        {a.status === "pending" ? (
-                          <SubmitButton id={a.id} title={a.title} />
-                        ) : a.status === "graded" ? (
+                        {a.status === "graded" ? (
                           <Badge className="border-transparent bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                            <CheckCircle2 className="size-3" /> {a.marks}/100
+                            {a.marks}/100
                           </Badge>
+                        ) : a.status === "pending" ? (
+                          <Badge variant="outline">Awaiting submission</Badge>
                         ) : (
                           <Badge variant="outline">Awaiting grade</Badge>
                         )}
@@ -230,23 +221,5 @@ export default function Academics() {
         </TabsContent>
       </Tabs>
     </div>
-  );
-}
-
-function SubmitButton({ id, title }: { id: string; title: string }) {
-  const queryClient = useQueryClient();
-  const submit = useMutation({
-    mutationFn: () => apiPost<Assignment>(`/academics/assignments/${id}/submit`),
-    onSuccess: () => {
-      toast.success(`Submitted: ${title}`);
-      void queryClient.invalidateQueries({ queryKey: ["assignments"] });
-    },
-    onError: (e) => toast.error(apiErrorMessage(e)),
-  });
-  return (
-    <Button size="sm" data-testid={`assignment-submit-button-${id}`} onClick={() => submit.mutate()} disabled={submit.isPending}>
-      {submit.isPending ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
-      Mark submitted
-    </Button>
   );
 }

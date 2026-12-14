@@ -4,7 +4,7 @@ import asyncio
 from lib.db import db
 from lib.auth import hash_password
 
-INITIAL_SUBJECTS = json.loads("[{\"id\": \"3010416f-ac4a-5047-9202-6c991472aa23\", \"code\": \"CS-801\", \"name\": \"Machine Learning\", \"credits\": 4, \"faculty\": \"Prof. Rajneesh Kumar\", \"attendance_pct\": 91.2, \"progress_pct\": 78, \"viva_status\": \"prepared\"}, {\"id\": \"6b89589e-3749-504a-a85d-a7b4c131d445\", \"code\": \"CS-802\", \"name\": \"Cloud Computing\", \"credits\": 4, \"faculty\": \"Dr. Simran Kaur\", \"attendance_pct\": 88.5, \"progress_pct\": 70, \"viva_status\": \"in-progress\"}, {\"id\": \"e0aef16a-85b7-5f22-bf77-de22cda02f31\", \"code\": \"CS-803\", \"name\": \"Cyber Forensics & Information Security\", \"credits\": 3, \"faculty\": \"Dr. Amitoj Singh\", \"attendance_pct\": 85.0, \"progress_pct\": 66, \"viva_status\": \"in-progress\"}, {\"id\": \"9270f111-b3f8-5ae0-800c-dd341eb51e11\", \"code\": \"CS-804\", \"name\": \"Major Project & Viva Defense\", \"credits\": 8, \"faculty\": \"Dr. Hardeep Singh\", \"attendance_pct\": 92.4, \"progress_pct\": 85, \"viva_status\": \"prepared\"}, {\"id\": \"b6084a49-2a70-5f9e-8b5b-e7332d376f9f\", \"code\": \"CS-805\", \"name\": \"Industrial Training & Seminar\", \"credits\": 2, \"faculty\": \"Prof. Navjot Kaur\", \"attendance_pct\": 95.0, \"progress_pct\": 90, \"viva_status\": \"prepared\"}]")
+INITIAL_SUBJECTS = json.loads("[{\"id\": \"3010416f-ac4a-5047-9202-6c991472aa23\", \"code\": \"CS-801\", \"name\": \"Machine Learning\", \"credits\": 4, \"faculty\": \"Prof. Rajneesh Kumar\", \"attendance_pct\": 91.2, \"progress_pct\": 78}, {\"id\": \"6b89589e-3749-504a-a85d-a7b4c131d445\", \"code\": \"CS-802\", \"name\": \"Cloud Computing\", \"credits\": 4, \"faculty\": \"Dr. Simran Kaur\", \"attendance_pct\": 88.5, \"progress_pct\": 70}, {\"id\": \"e0aef16a-85b7-5f22-bf77-de22cda02f31\", \"code\": \"CS-803\", \"name\": \"Cyber Forensics & Information Security\", \"credits\": 3, \"faculty\": \"Dr. Amitoj Singh\", \"attendance_pct\": 85.0, \"progress_pct\": 66}, {\"id\": \"9270f111-b3f8-5ae0-800c-dd341eb51e11\", \"code\": \"CS-804\", \"name\": \"Major Project & Viva Defense\", \"credits\": 8, \"faculty\": \"Dr. Hardeep Singh\", \"attendance_pct\": 92.4, \"progress_pct\": 85}, {\"id\": \"b6084a49-2a70-5f9e-8b5b-e7332d376f9f\", \"code\": \"CS-805\", \"name\": \"Industrial Training & Seminar\", \"credits\": 2, \"faculty\": \"Prof. Navjot Kaur\", \"attendance_pct\": 95.0, \"progress_pct\": 90}]")
 
 INITIAL_TIMETABLE = json.loads("[{\"id\": \"baee0aa1-8526-5bfb-a515-a34d355108b8\", \"day\": \"Monday\", \"day_index\": 1, \"start\": \"09:00\", \"end\": \"10:00\", \"subject\": \"Machine Learning\", \"code\": \"CS-801\", \"room\": \"CS-101\", \"faculty\": \"Prof. Rajneesh Kumar\", \"kind\": \"Lecture\"}, {\"id\": \"c32f6306-dfa3-5008-9bcc-cd858888a033\", \"day\": \"Monday\", \"day_index\": 1, \"start\": \"10:00\", \"end\": \"11:00\", \"subject\": \"Cloud Computing\", \"code\": \"CS-802\", \"room\": \"CS-102\", \"faculty\": \"Dr. Simran Kaur\", \"kind\": \"Lecture\"}, {\"id\": \"0752229f-2bce-55c6-a386-cfb211746f76\", \"day\": \"Monday\", \"day_index\": 1, \"start\": \"11:15\", \"end\": \"12:15\", \"subject\": \"Cyber Forensics & Information Security\", \"code\": \"CS-803\", \"room\": \"CS-103\", \"faculty\": \"Dr. Amitoj Singh\", \"kind\": \"Lecture\"}, {\"id\": \"a7e766e2-fb98-532a-88d8-1b68b756ca2b\", \"day\": \"Monday\", \"day_index\": 1, \"start\": \"14:00\", \"end\": \"17:00\", \"subject\": \"Major Project & Viva Defense\", \"code\": \"CS-804\", \"room\": \"Project Lab-1\", \"faculty\": \"Dr. Hardeep Singh\", \"kind\": \"Lab\"}, {\"id\": \"17ca1293-a9dd-5335-939c-99ceee390464\", \"day\": \"Tuesday\", \"day_index\": 2, \"start\": \"09:00\", \"end\": \"10:00\", \"subject\": \"Cloud Computing\", \"code\": \"CS-802\", \"room\": \"Cloud Lab\", \"faculty\": \"Dr. Simran Kaur\", \"kind\": \"Lab\"}, {\"id\": \"f97379c8-1559-5cea-9650-6cfb71a61ec6\", \"day\": \"Tuesday\", \"day_index\": 2, \"start\": \"10:00\", \"end\": \"11:00\", \"subject\": \"Machine Learning\", \"code\": \"CS-801\", \"room\": \"CS-101\", \"faculty\": \"Prof. Rajneesh Kumar\", \"kind\": \"Tutorial\"}, {\"id\": \"21cd4de7-c34c-5432-b950-25b1b56b20a2\", \"day\": \"Tuesday\", \"day_index\": 2, \"start\": \"12:15\", \"end\": \"13:15\", \"subject\": \"Industrial Training & Seminar\", \"code\": \"CS-805\", \"room\": \"Seminar Hall B\", \"faculty\": \"Prof. Navjot Kaur\", \"kind\": \"Seminar\"}, {\"id\": \"fd706054-df08-5e30-9f9b-ee0fc5901f06\", \"day\": \"Wednesday\", \"day_index\": 3, \"start\": \"09:00\", \"end\": \"10:00\", \"subject\": \"Cyber Forensics & Information Security\", \"code\": \"CS-803\", \"room\": \"CS-103\", \"faculty\": \"Dr. Amitoj Singh\", \"kind\": \"Lecture\"}, {\"id\": \"943f86e0-99aa-58a7-8afd-ddeb295c770e\", \"day\": \"Wednesday\", \"day_index\": 3, \"start\": \"10:00\", \"end\": \"11:00\", \"subject\": \"Machine Learning\", \"code\": \"CS-801\", \"room\": \"CS-101\", \"faculty\": \"Prof. Rajneesh Kumar\", \"kind\": \"Lecture\"}, {\"id\": \"a1aed09f-b066-547b-a841-456ad9cad47d\", \"day\": \"Wednesday\", \"day_index\": 3, \"start\": \"11:15\", \"end\": \"13:15\", \"subject\": \"Cloud Computing\", \"code\": \"CS-802\", \"room\": \"Cloud Lab\", \"faculty\": \"Dr. Simran Kaur\", \"kind\": \"Lab\"}, {\"id\": \"93b89a06-d3f2-527b-bbd5-05a7d3696707\", \"day\": \"Thursday\", \"day_index\": 4, \"start\": \"09:00\", \"end\": \"10:00\", \"subject\": \"Machine Learning\", \"code\": \"CS-801\", \"room\": \"CS-101\", \"faculty\": \"Prof. Rajneesh Kumar\", \"kind\": \"Lecture\"}, {\"id\": \"d78e945f-0fc2-5f8c-8c72-0e6a1fe6d7f0\", \"day\": \"Thursday\", \"day_index\": 4, \"start\": \"10:00\", \"end\": \"11:00\", \"subject\": \"Cyber Forensics & Information Security\", \"code\": \"CS-803\", \"room\": \"CS-103\", \"faculty\": \"Dr. Amitoj Singh\", \"kind\": \"Tutorial\"}, {\"id\": \"5605beaf-bd1e-5ae5-80b9-308364a04ebd\", \"day\": \"Thursday\", \"day_index\": 4, \"start\": \"14:00\", \"end\": \"17:00\", \"subject\": \"Major Project & Viva Defense\", \"code\": \"CS-804\", \"room\": \"Project Lab-1\", \"faculty\": \"Dr. Hardeep Singh\", \"kind\": \"Lab\"}, {\"id\": \"ed71bf35-a689-570c-8c4e-2e8263562b2f\", \"day\": \"Friday\", \"day_index\": 5, \"start\": \"09:00\", \"end\": \"10:00\", \"subject\": \"Cloud Computing\", \"code\": \"CS-802\", \"room\": \"CS-102\", \"faculty\": \"Dr. Simran Kaur\", \"kind\": \"Lecture\"}, {\"id\": \"9ee1ef74-21b6-5d6f-a18b-a2f6604f48c3\", \"day\": \"Friday\", \"day_index\": 5, \"start\": \"10:00\", \"end\": \"11:00\", \"subject\": \"Machine Learning\", \"code\": \"CS-801\", \"room\": \"AI Lab\", \"faculty\": \"Prof. Rajneesh Kumar\", \"kind\": \"Lab\"}, {\"id\": \"cc0c353e-f705-5744-a8fc-5a5991c310cf\", \"day\": \"Friday\", \"day_index\": 5, \"start\": \"11:15\", \"end\": \"12:15\", \"subject\": \"Industrial Training & Seminar\", \"code\": \"CS-805\", \"room\": \"CS-104\", \"faculty\": \"Prof. Navjot Kaur\", \"kind\": \"Lecture\"}]")
 
@@ -95,7 +95,37 @@ CURRENT_DEMO_EVENTS = {
     "a9f4017c-076f-5cb1-b751-ec7a95eafe12": "2026-12-30T17:00:00+05:30",
 }
 
-DEMO_DATE_MIGRATION_ID = "demo-date-refresh-2026-12-14"
+DEMO_DATE_MIGRATION_ID = "demo-content-refresh-2026-12-14-v2"
+
+CURRENT_DEMO_SUPPORT = {
+    "9ca16b18-9d43-469d-ba5d-b6cc38e04fe6": {
+        "created_at": "2026-12-11T09:00:00+05:30",
+        "updates": [
+            {"status": "pending", "note": "Request received at the CSE department helpdesk.", "at": "2026-12-11T09:00:00+05:30", "by": "System"},
+            {"status": "resolved", "note": "Technician replaced the HDMI cable and tested the projector.", "at": "2026-12-11T09:25:00+05:30", "by": "Dr. Hardeep Singh"},
+        ],
+    },
+    "cf9fd7dd-4726-51b8-9a64-b23fe39d2033": {
+        "created_at": "2026-12-13T12:00:00+05:30",
+        "description": "My mid-semester exam form shows CS-805 as my elective instead of CS-803. Please correct it before hall tickets are printed.",
+        "updates": [{"status": "pending", "note": "Request received at the CSE department helpdesk.", "at": "2026-12-13T12:00:00+05:30", "by": "System"}],
+    },
+    "357e08e4-ff87-55c3-a7cb-f6af68272851": {
+        "created_at": "2026-12-12T10:00:00+05:30",
+        "description": "Wi-Fi in the CS Lab Complex disconnects during cloud lab sessions, especially in Rooms CS-101 and CS-102.",
+        "updates": [
+            {"status": "pending", "note": "Request received at the CSE department helpdesk.", "at": "2026-12-12T10:00:00+05:30", "by": "System"},
+            {"status": "in_review", "note": "Escalated to the network cell; router replacement is scheduled for 15 December.", "at": "2026-12-12T15:00:00+05:30", "by": "Dr. Hardeep Singh"},
+        ],
+    },
+    "66157820-cfd7-5221-b6d4-bec638777082": {
+        "created_at": "2026-12-10T11:00:00+05:30",
+        "updates": [
+            {"status": "pending", "note": "Request received at the CSE department helpdesk.", "at": "2026-12-10T11:00:00+05:30", "by": "System"},
+            {"status": "resolved", "note": "Fine waived as a one-time courtesy. No dues pending.", "at": "2026-12-10T16:00:00+05:30", "by": "Dr. Hardeep Singh"},
+        ],
+    },
+}
 
 CURRENT_DEMO_ASSIGNMENTS = {
     "dadca521-c269-58da-adc6-0f771f5fa5c1": "2026-12-17T23:59:00+05:30",
@@ -114,6 +144,8 @@ async def refresh_demo_dates(force: bool = False):
         await db.events.update_one({"id": record_id}, {"$set": {"date": date}})
     for record_id, due in CURRENT_DEMO_ASSIGNMENTS.items():
         await db.assignments.update_one({"id": record_id}, {"$set": {"due": due}})
+    for record_id, values in CURRENT_DEMO_SUPPORT.items():
+        await db.support_tickets.update_one({"id": record_id}, {"$set": values})
     await migrations.insert_one({"id": DEMO_DATE_MIGRATION_ID, "applied_at": "2026-12-14T08:00:00+05:30"})
 
 for resource in INITIAL_RESOURCES:

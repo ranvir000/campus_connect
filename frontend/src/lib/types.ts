@@ -45,7 +45,6 @@ export interface Subject {
   faculty: string;
   attendance_pct: number;
   progress_pct: number;
-  viva_status: string;
 }
 
 export interface TimetableEntry {

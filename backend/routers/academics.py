@@ -1,7 +1,7 @@
 from typing import List
 from fastapi import APIRouter, HTTPException, Depends
 from lib.db import db
-from lib.auth import require_student
+from lib.auth import require_faculty, require_student
 from lib.dates import today_ist_day_name, iso_now
 from models.academics import Subject, TimetableEntry, TodaySchedule, Assignment
 
@@ -31,19 +31,25 @@ async def get_assignments(user: dict = Depends(require_student)):
     assignments = await cursor.to_list(100)
     return [Assignment(**a) for a in assignments]
 
-@router.post("/assignments/{assignment_id}/submit", response_model=Assignment)
-async def submit_assignment(assignment_id: str, user: dict = Depends(require_student)):
+
+
+@router.get("/faculty/assignments", response_model=List[Assignment])
+async def get_faculty_assignments(admin: dict = Depends(require_faculty)):
+    cursor = db.assignments.find().sort("due", 1)
+    assignments = await cursor.to_list(100)
+    return [Assignment(**a) for a in assignments]
+
+@router.post("/faculty/assignments/{assignment_id}/mark-submitted", response_model=Assignment)
+async def faculty_mark_assignment_submitted(assignment_id: str, admin: dict = Depends(require_faculty)):
     assignment = await db.assignments.find_one({"id": assignment_id})
     if not assignment:
         raise HTTPException(status_code=404, detail="Assignment not found")
-
     if assignment.get("status") != "pending":
-        raise HTTPException(status_code=400, detail="Only pending assignments can be submitted.")
-
+        raise HTTPException(status_code=400, detail="Only pending assignments can be marked submitted.")
     now = iso_now()
     await db.assignments.update_one(
         {"id": assignment_id},
-        {"$set": {"status": "submitted", "submitted_at": now}}
+        {"$set": {"status": "submitted", "submitted_at": now}},
     )
     assignment["status"] = "submitted"
     assignment["submitted_at"] = now

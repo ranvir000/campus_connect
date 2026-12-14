@@ -9,7 +9,6 @@ class Subject(BaseModel):
     faculty: str
     attendance_pct: float
     progress_pct: int
-    viva_status: str
 
 class TimetableEntry(BaseModel):
     id: str

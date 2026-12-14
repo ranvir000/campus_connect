@@ -354,3 +354,44 @@ async def test_site_admin_cannot_use_student_portal_endpoints():
         assert (await client.get("/api/support/mine")).status_code == 403
         event_id = "0b4fa307-fc14-5551-8d07-d034eeb3915a"
         assert (await client.post(f"/api/events/{event_id}/register")).status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_assignment_submission_is_faculty_only_and_visible_to_student():
+    student = AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
+    faculty = AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
+    await student.post("/api/auth/login", json={"email": "aman@gmail.com", "password": "aman123"})
+    await faculty.post("/api/auth/login", json={"email": "hod@gmail.com", "password": "hod123"})
+
+    assignments = (await faculty.get("/api/academics/faculty/assignments")).json()
+    pending = next(item for item in assignments if item["status"] == "pending")
+    assignment_id = pending["id"]
+
+    assert (await student.get("/api/academics/faculty/assignments")).status_code == 403
+    assert (await student.post(f"/api/academics/faculty/assignments/{assignment_id}/mark-submitted")).status_code == 403
+
+    marked = await faculty.post(f"/api/academics/faculty/assignments/{assignment_id}/mark-submitted")
+    assert marked.status_code == 200
+    assert marked.json()["status"] == "submitted"
+
+    student_assignments = (await student.get("/api/academics/assignments")).json()
+    updated = next(item for item in student_assignments if item["id"] == assignment_id)
+    assert updated["status"] == "submitted"
+    assert updated["submitted_at"]
+
+    await student.aclose()
+    await faculty.aclose()
+
+
+@pytest.mark.asyncio
+async def test_demo_support_records_have_current_showcase_dates():
+    expected = {
+        "9ca16b18-9d43-469d-ba5d-b6cc38e04fe6": "2026-12-11T09:00:00+05:30",
+        "cf9fd7dd-4726-51b8-9a64-b23fe39d2033": "2026-12-13T12:00:00+05:30",
+        "357e08e4-ff87-55c3-a7cb-f6af68272851": "2026-12-12T10:00:00+05:30",
+        "66157820-cfd7-5221-b6d4-bec638777082": "2026-12-10T11:00:00+05:30",
+    }
+    records = await db.support_tickets.find().to_list(100)
+    by_id = {record["id"]: record for record in records}
+    assert all(by_id[item_id]["created_at"] == created_at for item_id, created_at in expected.items())
+    assert by_id["357e08e4-ff87-55c3-a7cb-f6af68272851"]["updates"][-1]["at"] == "2026-12-12T15:00:00+05:30"
