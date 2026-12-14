@@ -44,6 +44,78 @@ RESOURCE_DESCRIPTIONS = {
 def resource_description(title: str) -> str:
     return RESOURCE_DESCRIPTIONS.get(title, "Information regarding this resource.")
 
+
+# Presentation-safe dates for the demo account. These records are updated by ID
+# during startup so a deployed database does not keep showing expired November
+# events after the project demo date has moved on. Admin-created records are not
+# touched because only the original seeded IDs are included here.
+CURRENT_DEMO_NOTICES = {
+    "c748ba19-72f1-467d-9deb-dce370d5a938": {
+        "title": "Guest Lecture on Quantum Computing — 16 December",
+        "body": "Join us on Wednesday, 16 December at 11:00 AM in the CS Auditorium for a guest lecture on quantum computing and its research applications.",
+        "created_at": "2026-12-14T08:00:00+05:30",
+    },
+    "0a041ed7-cc3f-590a-972d-78db4e5f3fb7": {
+        "title": "Hands-on Workshop: Deep Learning with PyTorch",
+        "body": "The CSI Student Chapter is organizing a hands-on PyTorch workshop on Friday, 18 December at 10:00 AM in the AI Lab. Bring your laptop; seats are limited to 40.",
+        "created_at": "2026-12-13T10:00:00+05:30",
+    },
+    "0a8c109e-5fd0-5286-8efc-ccb3b4a6464f": {
+        "title": "Major Project Viva Voce — Panel Allotment & Reporting Time",
+        "body": "Panel B reporting is on Monday, 21 December at 9:30 AM. Amanpreet Singh (2021CSE084) should bring two printed copies of the final report. The presentation slot is 15 minutes followed by a 10-minute question round.",
+        "created_at": "2026-12-12T09:00:00+05:30",
+    },
+    "7b5ce0df-318b-52ef-aeb8-e0c8b3d56613": {
+        "title": "Mid-Semester Examination Schedule — 8th Semester",
+        "body": "The mid-semester examinations are scheduled as follows: CS-801 Machine Learning — 5 January 2027, 10:00 AM, Exam Hall 1; CS-802 Cloud Computing — 7 January 2027, 10:00 AM, Exam Hall 1; CS-803 Cyber Forensics — 9 January 2027, 2:00 PM, Exam Hall 2. Carry your admit card and university I-card.",
+        "created_at": "2026-12-11T10:00:00+05:30",
+    },
+    "90246dcb-363e-54fa-948b-edcc1020aa04": {
+        "title": "TCS NQT Campus Drive — Registration Open",
+        "body": "TCS NQT registration is open for final-year CSE students with CGPA ≥ 7.0. Submit the confirmation copy to the Training & Placement Cell by Friday, 18 December at 4:00 PM. The online test will be held in the last week of December.",
+        "created_at": "2026-12-10T11:00:00+05:30",
+    },
+    "3da19d2b-5c91-582a-8258-ce000f4ef08a": {
+        "title": "Hostel Fee Payment Window — Even Semester",
+        "body": "The even-semester hostel fee payment window is open until 31 December through the MRSPTU ERP portal. Students facing payment issues can contact the hostel office between 10:00 AM and 4:00 PM on working days.",
+        "created_at": "2026-12-09T10:00:00+05:30",
+    },
+    "ff65ca85-b1de-5426-9802-1eaa35c3488f": {
+        "title": "Annual Athletics Meet 2026 — Registrations Close 20 December",
+        "body": "Registrations for the Annual Athletics Meet close on Sunday, 20 December. Events include 100m, 200m, 400m, relay, long jump and shot put. Medical fitness certificates are mandatory for track events.",
+        "created_at": "2026-12-08T12:00:00+05:30",
+    },
+}
+
+CURRENT_DEMO_EVENTS = {
+    "61fda302-ef5c-566d-a885-70bb910c095a": "2026-12-15T10:00:00+05:30",
+    "0b4fa307-fc14-5551-8d07-d034eeb3915a": "2026-12-19T09:00:00+05:30",
+    "201ead7c-f281-5c82-8c78-7d28089e9c2b": "2026-12-22T10:00:00+05:30",
+    "3f202178-5178-5dd9-8b09-dde0da9012b8": "2026-12-26T11:00:00+05:30",
+    "a9f4017c-076f-5cb1-b751-ec7a95eafe12": "2026-12-30T17:00:00+05:30",
+}
+
+DEMO_DATE_MIGRATION_ID = "demo-date-refresh-2026-12-14"
+
+CURRENT_DEMO_ASSIGNMENTS = {
+    "dadca521-c269-58da-adc6-0f771f5fa5c1": "2026-12-17T23:59:00+05:30",
+    "164940d7-1e30-5c19-a6b0-7934df009bd0": "2026-12-20T23:59:00+05:30",
+}
+
+
+async def refresh_demo_dates(force: bool = False):
+    """Apply the showcase refresh once without overwriting later admin edits."""
+    migrations = db.get_collection("seed_migrations")
+    if not force and await migrations.find_one({"id": DEMO_DATE_MIGRATION_ID}):
+        return
+    for record_id, values in CURRENT_DEMO_NOTICES.items():
+        await db.notices.update_one({"id": record_id}, {"$set": values})
+    for record_id, date in CURRENT_DEMO_EVENTS.items():
+        await db.events.update_one({"id": record_id}, {"$set": {"date": date}})
+    for record_id, due in CURRENT_DEMO_ASSIGNMENTS.items():
+        await db.assignments.update_one({"id": record_id}, {"$set": {"due": due}})
+    await migrations.insert_one({"id": DEMO_DATE_MIGRATION_ID, "applied_at": "2026-12-14T08:00:00+05:30"})
+
 for resource in INITIAL_RESOURCES:
     if resource.get("kind") in PDF_RESOURCE_KINDS:
         if resource["id"] == CALENDAR_RESOURCE_ID:
@@ -140,6 +212,10 @@ async def seed_database(force: bool = False):
                     "description": resource_description(resource.get("title", "resource")),
                 }},
             )
+    # Apply the dated showcase migration only to an existing seeded database.
+    if user_count > 0:
+        await refresh_demo_dates()
+
     if user_count > 0 and not force:
         print("[Seed] Database already seeded. Skipping initial seeding.")
         return
@@ -208,6 +284,7 @@ async def seed_database(force: bool = False):
     for sup in INITIAL_SUPPORT:
         await db.support_tickets.insert_one(sup)
 
+    await refresh_demo_dates(force=force)
     print("[Seed] Initial database seeding completed successfully.")
 
 if __name__ == "__main__":

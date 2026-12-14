@@ -31,8 +31,8 @@ const SAMPLE_NOTICES: Notice[] = [
 ];
 
 const SAMPLE_EVENTS: CampusEvent[] = [
-  { id: "s1", title: "HackMRSPTU 2026 — 24-Hour Hackathon", club: "Coding Club", category: "Technical", description: "", venue: "Seminar Hall A", date: "", capacity: 150, registered: null, registered_count: 96, is_past: false },
-  { id: "s2", title: "Line-Follower Robotics Workshop", club: "Robotics Club", category: "Workshop", description: "", venue: "Robotics Lab", date: "", capacity: 60, registered: null, registered_count: 41, is_past: false },
+  { id: "s1", title: "HackMRSPTU 2026 — 24-Hour Hackathon", club: "Coding Club", category: "Technical", description: "", venue: "Seminar Hall A", date: "2026-12-19T09:00:00+05:30", capacity: 150, registered: null, registered_count: 96, is_past: false },
+  { id: "s2", title: "Line-Follower Robotics Workshop", club: "Robotics Club", category: "Workshop", description: "", venue: "Robotics Lab", date: "2026-12-22T10:00:00+05:30", capacity: 60, registered: null, registered_count: 41, is_past: false },
 ];
 
 const FEATURES = [
